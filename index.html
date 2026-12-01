@@ -139,6 +139,25 @@ details li{margin-bottom:6px}
 @media(max-width:640px){.pk>.ico{height:110px}.deco{display:none}}
 .foot{text-align:center;font-size:13px;color:var(--mute);padding-bottom:24px}
 @media(max-width:640px){.grid2,.nums,.notes{grid-template-columns:minmax(0,1fr)}.grid3,.chips{grid-template-columns:repeat(2,minmax(0,1fr))}.row{grid-template-columns:minmax(0,1fr);gap:0}.sum div{grid-template-columns:minmax(0,1fr) 80px 40px}}
+
+#printbook{display:none}
+@media print{
+@page{size:letter;margin:14mm}
+body{background:#fff!important;color:#111!important;font:15px/1.6 Nunito,sans-serif}
+body>.wrap,.dlg{display:none!important}
+#printbook{display:block!important}
+#printbook h2{font:600 30px Fredoka,sans-serif;background:#111;color:#fff;display:inline-block;padding:2px 14px;border-radius:8px;-webkit-print-color-adjust:exact;print-color-adjust:exact;margin:0 0 10px}
+#printbook h3{font:600 20px Fredoka,sans-serif;margin:14px 0 4px}
+#printbook section{border:2px solid #111;border-radius:18px;padding:18px 22px;break-before:page}
+#printbook section:first-child{break-before:auto}
+#printbook p{margin:6px 0}
+#printbook .ph{max-width:240px;max-height:240px;object-fit:cover;border:2px solid #111;border-radius:14px;display:block;margin:8px 0}
+#printbook .two,#printbook .ns{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+#printbook .n{border:2px solid #111;border-radius:14px;padding:10px;break-inside:avoid}
+#printbook .n img{height:50px}
+#printbook .sc{font:700 24px Caveat,cursive}
+#printbook .pf{text-align:center;font-size:12px;margin-top:10px}
+}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -278,21 +297,21 @@ details li{margin-bottom:6px}
 
 <section class="sheet" data-i="9" aria-label="My Book">
 <div class="ttl"><span class="blk">Your book</span><span class="scr">is ready!</span></div>
-<p class="hint">Here’s how your Memory Book is coming along. Download it to print or save as a PDF: open the file and tap “Print”.</p>
+<p class="hint">Here’s how your Memory Book is coming along. When you’re done, tap “Print or save as PDF”: the print window opens and you can print it or choose “Save as PDF”.</p>
 <div class="sum" id="sum"></div>
 <div class="acts">
-<button type="button" class="btn hi" id="dl" hidden>Download my book</button>
+<button type="button" class="btn hi" id="dl" hidden>Print or save as PDF</button>
 <button type="button" class="btn" id="copy">Copy my answers</button>
 <button type="button" class="btn" id="reset">Start over</button>
 </div>
 <p class="msg" id="msg" role="status"></p>
-<p style="font-size:14px;color:var(--mute)">Your progress is saved only in this browser. If you’re on a shared computer, download your book before closing.</p>
+<p style="font-size:14px;color:var(--mute)">Your progress is saved only in this browser. If you’re on a shared computer, save your book as a PDF before closing.</p>
 <details><summary>For teachers: how to use this resource</summary>
 <ul>
 <li>Share the link. Each student fills in their own book on a phone or computer; nobody sees anyone else’s answers.</li>
 <li>Use it in one full class (45–90 min) or one page per class: progress stays saved on the same device.</li>
 <li>For the signatures page, give students 10 minutes to swap devices and write each other messages.</li>
-<li>At the end, each student downloads their book and prints it or saves it as a PDF.</li>
+<li>At the end, each student taps “Print or save as PDF”: one page per sheet.</li>
 </ul></details>
 </section>
 </main>
@@ -301,6 +320,7 @@ details li{margin-bottom:6px}
 <p class="foot">The Lazy Teacher · Memory Book</p>
 </div>
 
+<div id="printbook" aria-hidden="true"></div>
 <div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgt"><div><h3 id="dlgt">Erase your whole book?</h3><p>All your answers, photos and signatures will be erased from this browser. This can’t be undone.</p><div class="acts"><button type="button" class="btn" id="dno">Cancel</button><button type="button" class="btn pri" id="dyes">Yes, erase</button></div></div></div>
 
 <script>
@@ -413,11 +433,13 @@ function exportHTML(){
  h+=sec('Then and Now','<div class="two"><div><h3>Then</h3>'+img('fantes','Then')+L('I used to be…','era')+L('I used to worry about…','preoc1')+L('I used to like…','gust1')+'</div><div><h3>Now</h3>'+img('fahora','Now')+L('I am…','soy')+L('I worry about…','preoc2')+L('I like…','gust2')+'</div></div>'+L('What changed most about me this year was:','cambio'));
  h+=sec('Goals for Next Year',GOALS.map((g,i)=>`<h3>${g}</h3>${L('My goal is:','m'+i)}${L('How will I make it happen?','c'+i)}<p>☐ I did it!</p>`).join('')+L('My word for next year:','palabra'));
  h+=sec('Letter to My Future Self',(S.fecha?`<p><b>Open it on:</b> ${esc(S.fecha)}</p>`:'')+`<p class="sc">Dear Future Me,</p><p>${txt('carta')}</p>`+(S.firma?`<p class="sc">With love, ${esc(S.firma)}</p>`:''));
+ window.__bookH=h;
  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Memory Book</title><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Caveat:wght@700&family=Nunito:wght@400;700&display=swap" rel="stylesheet"><style>body{font:15px/1.6 Nunito,sans-serif;color:#111;max-width:760px;margin:0 auto;padding:24px}h2{font:600 30px Fredoka,sans-serif;background:#111;color:#fff;display:inline-block;padding:2px 14px;border-radius:8px}h3{font:600 20px Fredoka,sans-serif;margin:14px 0 4px}@page{size:letter;margin:14mm}section{border:2px solid #111;border-radius:18px;padding:18px 22px;margin-bottom:22px}.ph{max-width:240px;max-height:240px;object-fit:cover;border:2px solid #111;border-radius:14px;display:block;margin:8px 0}.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}.ns{display:grid;grid-template-columns:1fr 1fr;gap:12px}.n{border:2px solid #111;border-radius:14px;padding:10px}.n img{height:50px}.sc{font:700 24px Caveat,cursive}.pb{position:sticky;top:0;text-align:right}.pb button{font:700 16px Nunito;padding:10px 20px;border:2px solid #111;border-radius:99px;background:#ffe14d;cursor:pointer}@media print{body{padding:0;max-width:none}.pb{display:none}section{break-before:page;break-inside:auto;margin:0}section:first-of-type{break-before:auto}.n{break-inside:avoid}h2{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><div class="pb"><button onclick="print()">Print or save as PDF</button></div>${h}<p style="text-align:center;font-size:12px">The Lazy Teacher · Memory Book</p></body></html>`;
 }
 function plain(){return exportHTML().replace(/<style[\s\S]*?<\/style>/,'').replace(/<br>/g,'\n').replace(/<\/(p|h2|h3|section|div)>/g,'\n').replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/Print or save as PDF/,'').replace(/\n{3,}/g,'\n\n').trim()}
 $('#dl').hidden=false;
-$('#dl').addEventListener('click',()=>{const m=$('#msg');try{const u=URL.createObjectURL(new Blob([exportHTML()],{type:'text/html'}));const a=document.createElement('a');a.href=u;a.download='mi-memory-book.html';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);m.textContent='Done! Open the downloaded file and tap “Print or save as PDF”.'}catch(e){m.textContent='The download didn’t work. Try “Copy my answers” instead.'}});
+$('#dl').addEventListener('click',()=>{const m=$('#msg');try{exportHTML();const pb=$('#printbook');pb.innerHTML=window.__bookH+'<p class="pf">The Lazy Teacher · Memory Book</p>';
+ const ims=[...pb.querySelectorAll('img')];Promise.all(ims.map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r}))).then(()=>{setTimeout(()=>{window.print();m.textContent='The print window is open. Choose your printer or “Save as PDF”.'},150)})}catch(e){m.textContent='Printing didn’t open. Try “Copy my answers” instead.'}});
 $('#copy').addEventListener('click',async()=>{const m=$('#msg');try{await navigator.clipboard.writeText(plain());m.textContent='Answers copied. Paste them into a document or message.'}catch(e){m.textContent='Your browser didn’t allow copying.'}});
 $('#reset').addEventListener('click',()=>{$('#dlg').classList.add('on');$('#dno').focus()});
 $('#dno').addEventListener('click',()=>$('#dlg').classList.remove('on'));
